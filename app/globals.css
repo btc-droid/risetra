@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #faf7f2;
+  --color-paper-2: #f3ede2;
+  --color-paper-3: #e9e0d0;
+  --color-ink: #1c1917;
+  --color-ink-2: #44403c;
+  --color-ink-3: #78716c;
+  --color-clay-50: #fbf1ec;
+  --color-clay-100: #f6ddd1;
+  --color-clay-200: #ecbfae;
+  --color-clay-400: #d47f62;
+  --color-clay-500: #c2563a;
+  --color-clay-600: #a8432a;
+  --color-clay-700: #853422;
+  --color-moss-50: #eef4ee;
+  --color-moss-100: #d8e6d9;
+  --color-moss-200: #b6d1b8;
+  --color-moss-500: #3f7d58;
+  --color-moss-600: #2e6244;
+  --color-moss-700: #244d36;
+  --color-gold-100: #f8ecc9;
+  --color-gold-400: #d8a53a;
+  --color-gold-600: #9a6f17;
+  --color-line: #e2d9ca;
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-code), ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.05), 0 10px 30px -14px rgba(28, 25, 23, 0.18);
+  --shadow-lift: 0 2px 4px rgba(28, 25, 23, 0.06), 0 24px 48px -20px rgba(28, 25, 23, 0.28);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+
+  ::selection {
+    background-color: var(--color-clay-200);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-clay-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .wrap {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Latar kertas halus: bintik titik seperti buku tulis riset */
+  .bg-dots {
+    background-image: radial-gradient(rgba(28, 25, 23, 0.09) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(28, 25, 23, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(28, 25, 23, 0.055) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  .tape {
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(216, 165, 58, 0.22) 0 6px,
+      rgba(216, 165, 58, 0.08) 6px 12px
+    );
+  }
+
+  .prose-riset p {
+    margin-bottom: 0.7rem;
+  }
+
+  .prose-riset p:last-child {
+    margin-bottom: 0;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Animasi lembut untuk elemen masuk saat halaman dimuat */
+@keyframes risetra-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes risetra-pulse-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-rise {
+  animation: risetra-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dot-pulse {
+  animation: risetra-pulse-dot 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-rise,
+  .dot-pulse {
+    animation: none;
+  }
+}
+
+/* Gaya cetak sederhana untuk halaman ekspor */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
