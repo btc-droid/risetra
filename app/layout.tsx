@@ -22,7 +22,7 @@ const code = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://risetra.vercel.app"),
+  metadataBase: new URL("https://risetra-six.vercel.app"),
   title: {
     default: "Risetra — Ruang kerja riset untuk mahasiswa Indonesia",
     template: "%s · Risetra",

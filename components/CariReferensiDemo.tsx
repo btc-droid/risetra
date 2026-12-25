@@ -86,26 +86,38 @@ export default function CariReferensiDemo() {
           </label>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="text-xs text-ink-3">Coba:</span>
           {EXAMPLE_QUERIES.map((ex) => (
             <button
               key={ex}
               type="button"
               onClick={() => setQuery(ex)}
-              className="rounded-full border border-line bg-paper-2 px-2.5 py-1 text-xs text-ink-2 hover:border-clay-400 hover:text-clay-600"
+              className={`rounded-full border px-2.5 py-1 text-xs transition ${
+                query.trim().toLowerCase() === ex
+                  ? "border-clay-400 bg-clay-100 font-semibold text-clay-700"
+                  : "border-line bg-paper-2 text-ink-2 hover:border-clay-400 hover:text-clay-600"
+              }`}
             >
               {ex}
             </button>
           ))}
         </div>
 
-        <p className="mt-4 text-xs text-ink-3">
-          Menampilkan {results.length} dari {REFERENCES.length} referensi contoh. Semua metadata diambil
-          dari catatan Crossref; tidak ada DOI yang dikarang.
-        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-gold-400/60 bg-gold-100/70 px-2.5 py-1 text-[0.68rem] font-semibold text-gold-600">
+            Demo · {REFERENCES.length} artikel contoh
+          </span>
+          <p className="text-xs text-ink-3">
+            {query.trim()
+              ? `Menampilkan ${results.length} dari ${REFERENCES.length} referensi contoh untuk “${query.trim()}”.`
+              : `Menampilkan ${results.length} dari ${REFERENCES.length} referensi contoh.`}{" "}
+            Pencarian ini hanya menyaring pustaka demo di peramban, bukan kueri Crossref langsung.
+            Semua metadata diambil dari catatan Crossref; tidak ada DOI yang dikarang.
+          </p>
+        </div>
 
-        <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+        <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white" data-testid="hasil-referensi">
           {results.length === 0 && (
             <li className="px-4 py-8 text-center text-sm text-ink-3">
               Belum ada referensi contoh yang cocok dengan &ldquo;{query}&rdquo;. Di produk penuh,

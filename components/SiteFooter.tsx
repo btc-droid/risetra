@@ -44,6 +44,7 @@ export function SiteFooter() {
             Mulai
           </h3>
           <ul className="mt-3 space-y-2 text-sm text-ink-2">
+            <li><Link href="/masuk" className="hover:text-clay-600">Masuk</Link></li>
             <li><Link href="/daftar" className="hover:text-clay-600">Daftar gratis</Link></li>
             <li><Link href="/ruang-kerja" className="hover:text-clay-600">Buka ruang kerja</Link></li>
             <li><Link href="/harga#kredit" className="hover:text-clay-600">Cara kerja kredit</Link></li>
@@ -52,8 +53,14 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-line">
-        <div className="wrap flex flex-col gap-2 py-5 text-xs text-ink-3 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Risetra. Nama sementara, versi demo.</p>
+        <div className="wrap flex flex-col gap-3 py-5 text-xs text-ink-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <span>© 2026 Risetra. Nama sementara, versi demo.</span>
+            <Link href="/privasi" className="font-semibold text-ink-2 hover:text-clay-600">Privasi</Link>
+            <Link href="/syarat" className="font-semibold text-ink-2 hover:text-clay-600">Syarat</Link>
+            <Link href="/kontak" className="font-semibold text-ink-2 hover:text-clay-600">Kontak</Link>
+            <Link href="/masuk" className="font-semibold text-ink-2 hover:text-clay-600">Masuk</Link>
+          </div>
           <p>
             Demo ini menyimpan proyek hanya di perambanmu. Tidak ada data yang dikirim ke server.
           </p>

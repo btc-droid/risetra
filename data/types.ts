@@ -70,6 +70,8 @@ export type Project = {
   progress: number;
   chapters: Chapter[];
   createdAt: string;
+  /** Ringkasan poin revisi yang disimpan dari Lab Revisi. */
+  revisions?: string[];
 };
 
 export const CHAPTER_STATUS_LABEL: Record<ChapterStatus, string> = {

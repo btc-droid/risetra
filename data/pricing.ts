@@ -107,7 +107,7 @@ export const CREDIT_COST: { action: string; cost: string; note: string }[] = [
   { action: "Parafrase", cost: "1 kredit", note: "per paragraf (maks. 150 kata)" },
   { action: "Memasang sitasi dari daftar", cost: "1 kredit", note: "per sitasi; referensi manual gratis" },
   { action: "Lab revisi", cost: "2 kredit", note: "per catatan pembimbing yang dipecah" },
-  { action: "Kerangka PPT sidang", cost: "4 kredit", note: "per kerangka 10 slide" },
+  { action: "Kerangka PPT sidang", cost: "4 kredit", note: "per kerangka 8 slide (ekspor .txt)" },
   { action: "Ekspor Word dan .txt", cost: "Gratis", note: "tanpa memotong kredit" },
 ];
 

@@ -109,11 +109,11 @@ export const FEATURES: Feature[] = [
     name: "Lab Revisi",
     tagline: "Catatan dosen dirapikan jadi daftar revisi yang bisa dikerjakan satu per satu.",
     description:
-      "Tempel catatan pembimbing atau komentar penguji. Risetra memecahnya menjadi poin revisi, menandai bagian bab yang terdampak, dan mengusulkan kalimat perbaikan. Kamu putuskan mana yang diambil.",
+      "Tempel catatan pembimbing atau komentar penguji. Risetra memecahnya menjadi poin revisi, memberi petunjuk sub-bab yang terdampak, lalu kamu centang dan simpan sendiri di proyek. Di demo ini Risetra tidak menulis ulang bab otomatis.",
     points: [
       "Catatan dipecah jadi poin yang bisa dicentang",
-      "Tiap poin menunjuk sub-bab yang perlu diubah",
-      "Usulan perbaikan bisa ditolak atau disunting",
+      "Tiap poin diberi petunjuk sub-bab yang perlu diubah",
+      "Poin yang dicentang bisa disimpan ke proyek atau disisipkan sebagai catatan di sub-bab",
     ],
     demo: {
       kind: "revisi",
@@ -131,7 +131,7 @@ export const FEATURES: Feature[] = [
     name: "PPT Sidang",
     tagline: "Kerangka presentasi sidang yang runtut, lengkap dengan poin bicara.",
     description:
-      "Risetra menyusun kerangka slide dari isi skripsimu: identitas, latar belakang singkat, rumusan masalah, metode, hasil, kesimpulan, dan saran. Setiap slide disertai catatan bicara agar kamu tidak grogi di depan penguji.",
+      "Risetra menyusun kerangka slide dari isi skripsimu: identitas, latar belakang singkat, rumusan masalah, tujuan, metode, hasil, kesimpulan, dan terima kasih. Setiap slide disertai catatan bicara agar kamu tidak grogi di depan penguji.",
     points: [
       "Kerangka slide mengikuti isi bab",
       "Catatan bicara per slide",
@@ -139,10 +139,10 @@ export const FEATURES: Feature[] = [
     ],
     demo: {
       kind: "ppt",
-      label: "Kerangka 10 slide",
+      label: "Kerangka 8 slide",
       lines: [
-        "1. Judul dan identitas · 2. Latar belakang · 3. Rumusan masalah",
-        "4. Tujuan · 5. Metode · 6. Hasil · 7. Pembahasan · 8. Kesimpulan · 9. Saran · 10. Terima kasih",
+        "1. Judul dan identitas · 2. Latar belakang · 3. Rumusan masalah · 4. Tujuan",
+        "5. Metode · 6. Hasil · 7. Kesimpulan · 8. Terima kasih",
       ],
     },
     forTypes: ["skripsi", "tesis", "disertasi"],

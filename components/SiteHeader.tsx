@@ -98,6 +98,12 @@ export function SiteHeader() {
             Ruang Kerja
           </Link>
           <Link
+            href="/masuk"
+            className="px-2 py-2 text-[0.9rem] font-semibold text-ink-2 transition hover:text-clay-600"
+          >
+            Masuk
+          </Link>
+          <Link
             href="/daftar"
             className="rounded-full bg-clay-500 px-4 py-2 text-[0.9rem] font-semibold text-white shadow-sm transition hover:bg-clay-600"
           >
@@ -136,6 +142,13 @@ export function SiteHeader() {
                 className="rounded-full border border-ink/15 bg-white px-4 py-2.5 text-center text-sm font-semibold text-ink"
               >
                 Ruang Kerja
+              </Link>
+              <Link
+                href="/masuk"
+                onClick={() => setOpen(false)}
+                className="rounded-full border border-line bg-white px-4 py-2.5 text-center text-sm font-semibold text-ink"
+              >
+                Masuk
               </Link>
               <Link
                 href="/daftar"

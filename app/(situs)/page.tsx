@@ -54,6 +54,13 @@ export default function HomePage() {
               <span className="h-1.5 w-1.5 rounded-full bg-moss-500" />
               Untuk mahasiswa S1 — dimulai dari Makassar &amp; Indonesia Timur
             </span>
+            <p className="mt-3 inline-flex max-w-xl items-start gap-2 rounded-xl border border-gold-400/60 bg-gold-100/70 px-3.5 py-2.5 text-[0.82rem] font-medium leading-relaxed text-gold-700">
+              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-gold-500" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold">Versi demo lokal.</strong> Data contoh 18 artikel,
+                proyek tersimpan di peramban ini saja, belum ada login atau pembayaran nyata.
+              </span>
+            </p>
             <h1 className="mt-5 font-display text-[2.5rem] font-semibold leading-[1.08] tracking-tight text-ink sm:text-6xl">
               Stuck di judul dan proposal?{" "}
               <span className="relative inline-block text-clay-600">

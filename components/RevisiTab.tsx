@@ -4,8 +4,16 @@ import { useMemo, useState } from "react";
 import type { Project } from "@/data/types";
 import { useProjects } from "@/lib/use-projects";
 import { DEMO_COST, useCredits } from "@/lib/use-credits";
+import { useStoredJson, writeStoredJson } from "@/lib/use-storage";
 
-type RevItem = { id: string; text: string; done: boolean; hint: string };
+type RevItem = { id: string; text: string; hint: string; done: boolean };
+
+type StoredRevision = {
+  items: RevItem[];
+  savedAt: string;
+};
+
+const EMPTY_REVISION: StoredRevision = { items: [], savedAt: "" };
 
 /** Pecah catatan dosen menjadi poin-poin revisi (aturan sederhana, demo lokal). */
 function splitNotes(raw: string): { text: string; hint: string }[] {
@@ -26,12 +34,25 @@ function splitNotes(raw: string): { text: string; hint: string }[] {
   });
 }
 
+/**
+ * Lab Revisi: tempel catatan pembimbing, pecah jadi poin, lalu simpan poin
+ * yang sudah dicentang ke proyek. Poin tersimpan per proyek di localStorage
+ * sehingga tetap ada setelah pindah tab atau muat ulang.
+ */
 export function RevisiTab({ project }: { project: Project }) {
-  const { updateBlock } = useProjects();
+  const { updateProject } = useProjects();
   const { credits, spend } = useCredits();
   const [raw, setRaw] = useState("");
   const [items, setItems] = useState<RevItem[]>([]);
   const [kurangKredit, setKurangKredit] = useState(false);
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [simpanMsg, setSimpanMsg] = useState<string | null>(null);
+
+  // Poin revisi yang sudah tersimpan untuk proyek ini (nilai awal dari localStorage).
+  const storedKey = `risetra.revisi.${project.id}`;
+  const stored = useStoredJson<StoredRevision>("local", storedKey, EMPTY_REVISION, EMPTY_REVISION);
+  const savedItems = Array.isArray(stored?.items) ? stored.items : [];
+  const projectSaved = Array.isArray(project.revisions) ? project.revisions : [];
 
   const allBlocks = useMemo(
     () => project.chapters.flatMap((c) => c.blocks.map((b) => ({ id: b.id, label: `${c.number} · ${b.heading}`, chapterId: c.id }))),
@@ -39,12 +60,16 @@ export function RevisiTab({ project }: { project: Project }) {
   );
   const [targets, setTargets] = useState<Record<string, string>>({});
 
+  const doneCount = items.filter((i) => i.done).length;
+
   function pecah() {
     if (!spend(DEMO_COST.revisi)) {
       setKurangKredit(true);
       return;
     }
     setKurangKredit(false);
+    setSavedAt(null);
+    setSimpanMsg(null);
     const parts = splitNotes(raw);
     setItems(
       parts.map((p, i) => ({
@@ -56,18 +81,62 @@ export function RevisiTab({ project }: { project: Project }) {
     );
   }
 
+  /** Simpan poin revisi yang sudah dicentang ke proyek. */
+  function simpanRevisi() {
+    const done = items.filter((i) => i.done);
+    if (done.length === 0) {
+      setSimpanMsg("Centang minimal satu poin dulu sebelum menyimpan.");
+      return;
+    }
+    const now = new Date().toISOString();
+    const merged = [
+      ...savedItems.filter((s) => !done.some((d) => d.text === s.text)),
+      ...done.map((d) => ({ ...d, id: `sim-${Date.now()}-${d.id}`, done: true })),
+    ];
+    writeStoredJson<StoredRevision>("local", storedKey, { items: merged, savedAt: now });
+    // Catat ringkasan revisi di proyek agar ikut tersimpan di data proyek.
+    updateProject(project.id, (p) => ({
+      ...p,
+      revisions: merged.map((r) => r.text),
+    }));
+    setSavedAt(now);
+    setSimpanMsg(
+      `${done.length} poin revisi disimpan ke proyek ini (total ${merged.length} poin tersimpan).`,
+    );
+    // Tandai poin yang sudah disimpan, tapi biarkan tetap tampil.
+    setItems((prev) => prev.map((it) => (it.done ? { ...it, done: true } : it)));
+  }
+
   function kirimKeEditor(item: RevItem) {
     const blockId = targets[item.id];
     if (!blockId) return;
     const found = allBlocks.find((b) => b.id === blockId);
     if (!found) return;
-    updateBlock(project.id, found.chapterId, blockId, (b) => ({
-      ...b,
-      origin: "ai",
-      body: [...b.body, `[Catatan revisi] ${item.text}`],
+    updateProject(project.id, (p) => ({
+      ...p,
+      chapters: p.chapters.map((ch) =>
+        ch.id !== found.chapterId
+          ? ch
+          : {
+              ...ch,
+              status: ch.status === "empty" ? "draft" : ch.status,
+              blocks: ch.blocks.map((b) =>
+                b.id === blockId
+                  ? { ...b, origin: "ai", body: [...b.body, `[Catatan revisi] ${item.text}`] }
+                  : b,
+              ),
+            },
+      ),
     }));
     setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, done: true } : it)));
+    setSimpanMsg(`Catatan revisi disisipkan ke ${found.label}.`);
   }
+
+  const savedLabel = savedAt
+    ? `Tersimpan ${new Date(savedAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`
+    : stored?.savedAt
+      ? `Tersimpan ${new Date(stored.savedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}`
+      : null;
 
   return (
     <div className="space-y-5">
@@ -75,7 +144,7 @@ export function RevisiTab({ project }: { project: Project }) {
         <h3 className="font-display text-lg font-semibold text-ink">Lab Revisi</h3>
         <p className="mt-1 text-sm leading-relaxed text-ink-2">
           Tempel catatan pembimbing atau komentar penguji. Risetra memecahnya menjadi poin yang bisa
-          dikerjakan satu per satu, lalu kamu teruskan ke sub-bab yang relevan.
+          dikerjakan satu per satu, lalu kamu centang yang sudah beres dan simpan.
         </p>
       </div>
 
@@ -93,6 +162,7 @@ export function RevisiTab({ project }: { project: Project }) {
         />
         <button
           type="button"
+          id="pecah-revisi"
           onClick={pecah}
           disabled={raw.trim().length < 5}
           className="mt-2 rounded-full bg-clay-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-clay-600 disabled:cursor-not-allowed disabled:opacity-50"
@@ -111,7 +181,42 @@ export function RevisiTab({ project }: { project: Project }) {
       </div>
 
       {items.length > 0 && (
-        <ul className="space-y-3">
+        <div className="rounded-2xl border border-line bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-ink">
+              {items.length} poin revisi · {doneCount} dicentang
+            </p>
+            <button
+              type="button"
+              id="simpan-revisi"
+              onClick={simpanRevisi}
+              disabled={doneCount === 0}
+              title={doneCount === 0 ? "Centang minimal satu poin dulu" : "Simpan poin yang sudah dicentang ke proyek"}
+              className="rounded-full bg-moss-600 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-moss-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Simpan revisi
+            </button>
+          </div>
+          {savedLabel && (
+            <p className="mt-2 text-xs font-medium text-moss-700">
+              {savedLabel} · {Math.max(savedItems.length, projectSaved.length)} poin tersimpan di proyek ini.
+            </p>
+          )}
+        </div>
+      )}
+
+      {simpanMsg && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="rounded-xl border border-moss-200 bg-moss-50 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-moss-700"
+        >
+          {simpanMsg}
+        </p>
+      )}
+
+      {items.length > 0 && (
+        <ul className="space-y-3" data-testid="daftar-poin-revisi">
           {items.map((item) => (
             <li
               key={item.id}
@@ -161,6 +266,22 @@ export function RevisiTab({ project }: { project: Project }) {
             </li>
           ))}
         </ul>
+      )}
+
+      {(savedItems.length > 0 || projectSaved.length > 0) && (
+        <div className="rounded-2xl border border-moss-200 bg-moss-50 p-4" data-testid="revisi-tersimpan">
+          <p className="text-sm font-semibold text-moss-700">
+            Revisi tersimpan di proyek ini ({Math.max(savedItems.length, projectSaved.length)} poin)
+          </p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-moss-700">
+            {(savedItems.length > 0
+              ? savedItems.map((s) => ({ id: s.id, text: s.text }))
+              : projectSaved.map((text, i) => ({ id: `proj-${i}`, text }))
+            ).map((s) => (
+              <li key={s.id}>{s.text}</li>
+            ))}
+          </ul>
+        </div>
       )}
 
       <p className="rounded-xl border border-gold-400/50 bg-gold-100/60 px-3.5 py-2.5 text-xs leading-relaxed text-gold-600">
